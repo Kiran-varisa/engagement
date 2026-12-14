@@ -18,6 +18,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <script>
+        // Configure custom luxury color palette and typography tokens for Tailwind CSS
         tailwind.config = {
             theme: {
                 extend: {
@@ -59,6 +60,7 @@
     </script>
 
     <style>
+        /* Base page styling and subtle dot pattern */
         body {
             background-color: #FBF8F3;
             color: #2D2226;
@@ -100,9 +102,6 @@
 </head>
 <body class="bg-pattern antialiased text-stone-800 selection:bg-gold-200 selection:text-burgundy-900">
 
-    <!-- Background Audio Element ("Manasaa" - place manasa.mp3 in the same folder) -->
-    <audio id="bgSong" src="manasa.mpeg" preload="auto" loop playsinline></audio>
-
     <!-- Floating Audio & Quick Action Ribbon -->
     <header class="fixed top-4 left-0 right-0 z-50 px-4 pointer-events-none">
         <div class="max-w-4xl mx-auto flex items-center justify-between pointer-events-auto">
@@ -115,7 +114,7 @@
 
             <!-- Quick Controls: Music + Share -->
             <div class="flex items-center gap-2">
-                <!-- Music Ambiance Button -->
+                <!-- Music Toggle Button -->
                 <button id="musicToggleBtn" onclick="toggleBackgroundMusic()" class="flex items-center gap-2 bg-white/85 backdrop-blur-md px-3.5 py-2 rounded-full shadow-md border border-gold-300/60 text-xs font-medium text-burgundy-800 hover:bg-gold-50 transition" title="Play or pause invitation song">
                     <svg id="musicIconOn" class="w-4 h-4 text-gold-600 hidden animate-pulse" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
@@ -443,7 +442,7 @@
             </div>
             <h4 class="font-serif text-2xl text-burgundy-900 mb-1">Save the Date</h4>
             <p class="text-stone-500 text-xs mb-6">Choose your preferred calendar</p>
-            
+
             <div class="space-y-3">
                 <a id="googleCalLink" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl bg-burgundy-900 text-white font-medium text-xs hover:bg-burgundy-800 transition">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.372 0 0 5.373 0 12s5.372 12 12 12c6.627 0 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.458c.536-.196 1.006.128.832.955z"/></svg>
@@ -465,6 +464,9 @@
         </div>
     </div>
 
+    <!-- HTML5 AUDIO ELEMENT FOR BACKGROUND SONG -->
+    <audio id="bgSong" src="manasa.mp3" preload="auto" loop playsinline></audio>
+
     <!-- JAVASCRIPT LOGIC -->
     <script>
         // TARGET DATE: Saturday, December 19, 2026 at 08:00 AM IST
@@ -472,26 +474,30 @@
 
         // 1. COUNTDOWN TIMER
         function updateCountdown() {
-            const now = new Date().getTime();
-            const distance = ceremonyDate - now;
+            try {
+                const now = new Date().getTime();
+                const distance = ceremonyDate - now;
 
-            if (distance < 0) {
-                document.getElementById('days').innerText = "00";
-                document.getElementById('hours').innerText = "00";
-                document.getElementById('minutes').innerText = "00";
-                document.getElementById('seconds').innerText = "00";
-                return;
+                if (distance < 0) {
+                    document.getElementById('days').innerText = "00";
+                    document.getElementById('hours').innerText = "00";
+                    document.getElementById('minutes').innerText = "00";
+                    document.getElementById('seconds').innerText = "00";
+                    return;
+                }
+
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                document.getElementById('days').innerText = String(days).padStart(2, '0');
+                document.getElementById('hours').innerText = String(hours).padStart(2, '0');
+                document.getElementById('minutes').innerText = String(minutes).padStart(2, '0');
+                document.getElementById('seconds').innerText = String(seconds).padStart(2, '0');
+            } catch (err) {
+                console.error("Countdown update error:", err);
             }
-
-            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-            document.getElementById('days').innerText = String(days).padStart(2, '0');
-            document.getElementById('hours').innerText = String(hours).padStart(2, '0');
-            document.getElementById('minutes').innerText = String(minutes).padStart(2, '0');
-            document.getElementById('seconds').innerText = String(seconds).padStart(2, '0');
         }
         setInterval(updateCountdown, 1000);
         updateCountdown();
@@ -607,25 +613,34 @@
             }
         }
 
-        function showToast(message) {
+        let toastTimeout;
+        function showToast(message, duration = 3000) {
             const toast = document.getElementById('toastNotification');
             const msgEl = document.getElementById('toastMsg');
             msgEl.innerText = message;
             toast.classList.remove('translate-y-20', 'opacity-0');
             toast.classList.add('translate-y-0', 'opacity-100');
-            setTimeout(() => {
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
                 toast.classList.remove('translate-y-0', 'opacity-100');
                 toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
+            }, duration);
         }
 
-        // 4. BACKGROUND SONG: "Manasaa" (manasa.mp3)
+        function hideToast() {
+            const toast = document.getElementById('toastNotification');
+            toast.classList.remove('translate-y-0', 'opacity-100');
+            toast.classList.add('translate-y-20', 'opacity-0');
+        }
+
+        // 4. BACKGROUND SONG: "Manasaa" WITH AUTOPLAY + FIRST-INTERACTION UNLOCK
         const bgAudio = document.getElementById('bgSong');
         bgAudio.volume = 0.6;
         let isAudioPlaying = false;
         let userPaused = false;
 
-        function setMusicUI(playing, notify = false) {
+        // Sync Music button icon and label with playback state
+        function setMusicUI(playing) {
             const iconOn = document.getElementById('musicIconOn');
             const iconOff = document.getElementById('musicIconOff');
             const label = document.getElementById('musicBtnLabel');
@@ -635,7 +650,6 @@
                 iconOn.classList.remove('hidden');
                 iconOff.classList.add('hidden');
                 label.innerText = "Playing";
-                if (notify) showToast("Playing Manasaa ♪");
             } else {
                 iconOn.classList.add('hidden');
                 iconOff.classList.remove('hidden');
@@ -643,18 +657,24 @@
             }
         }
 
-        async function startSong(notify = false) {
+        // Start playback safely and handle browser autoplay restrictions
+        async function startSong(showPlayingToast = false) {
             try {
                 await bgAudio.play();
-                setMusicUI(true, notify);
+                setMusicUI(true);
+                if (showPlayingToast) {
+                    showToast("Playing Manasaa ♪", 2500);
+                } else {
+                    hideToast();
+                }
                 return true;
-            } catch (e) {
-                // Autoplay may be blocked by browser policy until first user interaction
-                setMusicUI(false, false);
+            } catch (err) {
+                setMusicUI(false);
                 return false;
             }
         }
 
+        // Toggle play/pause when clicking the header Music button
         async function toggleBackgroundMusic() {
             if (!isAudioPlaying) {
                 userPaused = false;
@@ -665,25 +685,31 @@
             } else {
                 userPaused = true;
                 bgAudio.pause();
-                setMusicUI(false, false);
+                setMusicUI(false);
             }
         }
 
+        // Attempt autoplay on page load; if blocked, prompt and unlock on first gesture
         function setupAutoplay() {
-            // Attempt immediate autoplay when invitation opens
-            startSong(false);
+            startSong(false).then((started) => {
+                if (!started) {
+                    showToast("Tap anywhere to play Manasaa ♪", 6000);
 
-            // Fallback: unlock audio on the visitor's very first tap, click, or keypress
-            const unlockOnInteraction = async () => {
-                if (!userPaused && !isAudioPlaying && bgAudio.paused) {
-                    await startSong(false);
+                    const unlockEvents = ['pointerdown', 'touchstart', 'click', 'keydown', 'scroll'];
+                    const unlockAudio = async () => {
+                        if (!userPaused && !isAudioPlaying && bgAudio.paused) {
+                            const ok = await startSong(true);
+                            if (ok) {
+                                unlockEvents.forEach(evt => document.removeEventListener(evt, unlockAudio));
+                            }
+                        }
+                    };
+
+                    unlockEvents.forEach(evt => {
+                        document.addEventListener(evt, unlockAudio, { passive: true });
+                    });
                 }
-                document.removeEventListener('pointerdown', unlockOnInteraction);
-                document.removeEventListener('keydown', unlockOnInteraction);
-            };
-
-            document.addEventListener('pointerdown', unlockOnInteraction, { once: true });
-            document.addEventListener('keydown', unlockOnInteraction, { once: true });
+            });
         }
 
         // 5. CANVAS PARTICLES & SPARKLES
@@ -692,10 +718,11 @@
         let width = canvas.width = window.innerWidth;
         let height = canvas.height = window.innerHeight;
 
-        window.addEventListener('resize', () => {
+        function resizeCanvas() {
             width = canvas.width = window.innerWidth;
             height = canvas.height = window.innerHeight;
-        });
+        }
+        window.addEventListener('resize', resizeCanvas);
 
         const particles = [];
         const particleCount = 38;
@@ -752,6 +779,7 @@
         }
 
         window.onload = function() {
+            resizeCanvas();
             initGoogleCalLink();
             setupAutoplay();
         };
